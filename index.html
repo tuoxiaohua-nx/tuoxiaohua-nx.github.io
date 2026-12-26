@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>《运动控制系统》数字教材 · 分章助教</title>
+  <style>
+    :root { color-scheme: light; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; background: linear-gradient(160deg, #eef4ff 0%, #f7f9fc 50%, #edf3ff 100%); font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif; color: #16233a; }
+    .card { width: 100%; max-width: 420px; background: #fff; border-radius: 22px; padding: 30px 26px 26px; box-shadow: 0 18px 50px rgba(24, 48, 94, .14); text-align: center; }
+    .badge { display: inline-block; padding: 6px 12px; border-radius: 999px; background: #e8f0ff; color: #2456b3; font-size: 12px; letter-spacing: .5px; }
+    h1 { margin: 18px 0 8px; font-size: 24px; line-height: 1.35; }
+    .sub { margin: 0 0 22px; color: #5d6b84; font-size: 14px; line-height: 1.7; }
+    .go { display: inline-flex; align-items: center; justify-content: center; width: 100%; min-height: 50px; border-radius: 14px; background: #2563eb; color: #fff; font-size: 17px; font-weight: 600; text-decoration: none; }
+    .go:active { background: #1d4ed8; }
+    .hint { margin: 16px 0 0; color: #8492a8; font-size: 12px; line-height: 1.7; }
+    .chapters { margin-top: 22px; padding-top: 18px; border-top: 1px solid #eef1f6; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .chapters a { padding: 10px 8px; border: 1px solid #e1e8f5; border-radius: 12px; color: #2456b3; font-size: 13px; text-decoration: none; background: #f8fbff; }
+    .status { display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; color: #5d6b84; font-size: 13px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #2563eb; animation: pulse 1.2s infinite ease-in-out; }
+    @keyframes pulse { 0%, 100% { opacity: .35; transform: scale(.85); } 50% { opacity: 1; transform: scale(1.15); } }
+  </style>
+</head>
+<body>
+  <main class="card">
+    <div class="badge">《运动控制系统》数字教材</div>
+    <h1 id="title">分章智能助教</h1>
+    <p class="sub" id="sub">正在进入本章助教……</p>
+    <a class="go" id="go" href="#">点这里进入</a>
+    <div class="status"><span class="dot"></span><span id="status">正在连接</span></div>
+    <p class="hint">若没有自动跳转，请点击上方按钮。每个二维码只对应一个章节，只回答本章内容。</p>
+    <div class="chapters" id="chapters"></div>
+  </main>
+  <script src="config.js"></script>
+  <script>
+    const NAMES = { 1: '认识运动控制系统', 2: '直流调速系统', 3: '交流调速系统', 4: 'PLC基础', 5: '变频控制系统', 6: '伺服控制系统' };
+    const params = new URLSearchParams(location.search);
+    let ch = parseInt(params.get('ch') || '', 10);
+    const titleEl = document.getElementById('title');
+    const subEl = document.getElementById('sub');
+    const goEl = document.getElementById('go');
+    const statusEl = document.getElementById('status');
+    const cfg = window.YDKZ_CONFIG || {};
+    const base = String(cfg.target || '').replace(/\/+$/, '');
+    if (!ch || ch < 1 || ch > 6) ch = 0;
+    if (!base) {
+      titleEl.textContent = '分章智能助教';
+      subEl.textContent = '后台服务地址正在配置中，请稍后再打开，或联系任课老师。';
+      goEl.style.display = 'none';
+      statusEl.textContent = '暂未上线';
+    } else if (ch) {
+      const dest = base + '/h5/?ch=' + ch;
+      titleEl.textContent = '第' + ch + '章 ' + NAMES[ch];
+      subEl.textContent = '马上进入第' + ch + '章专属助教。\n我是本章助教，只回答本章教材内容，跨章问题会提示你扫对应章节的二维码。';
+      goEl.href = dest;
+      statusEl.textContent = '正在连接助教服务';
+      setTimeout(function () { location.replace(dest); }, 650);
+    } else {
+      titleEl.textContent = '《运动控制系统》分章助教';
+      subEl.textContent = '请扫描教材上对应章节的二维码；也可以直接选择章节：';
+      goEl.style.display = 'none';
+      statusEl.style.display = 'none';
+      const box = document.getElementById('chapters');
+      for (let i = 1; i <= 6; i++) {
+        const a = document.createElement('a');
+        a.href = '?ch=' + i;
+        a.textContent = '第' + i + '章 ' + NAMES[i];
+        box.appendChild(a);
+      }
+    }
+  </script>
+</body>
+</html>
